@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ujala Starry Craft Quest 🌸</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@400;500;600&family=Pacifico&display=swap" rel="stylesheet">
+  
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    /* --- CSS RESET & GLOBAL HANDMADE STYLES --- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background-color: #fdf2f4;
+      background-image: 
+        radial-gradient(#ffb6c1 15%, transparent 16%),
+        radial-gradient(#abede8 15%, transparent 16%),
+        radial-gradient(rgba(255, 255, 255, 0.7) 15%, transparent 20%);
+      background-position: 0 0, 25px 25px, 12px 12px;
+      background-size: 50px 50px;
+      color: #4a4a4a;
+      font-family: 'Fredoka', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 3rem;
+      position: relative;
+    }
+
+    /* --- TOP PROGRESS BAR --- */
+    .top-bar {
+      position: sticky;
+      top: 15px;
+      z-index: 50;
+      max-width: 480px;
+      margin: 15px auto;
+      padding: 0 1rem;
+    }
+
+    .progress-box {
+      background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+      border: 2px dashed #ffffff;
+      border-radius: 12px;
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      transform: rotate(-1deg);
+    }
+
+    .star-keys {
+      font-size: 1.1rem;
+      color: #fff;
+      font-weight: 600;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.15);
+    }
+
+    .level-indicator {
+      font-size: 0.8rem;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      background: rgba(0,0,0,0.12);
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    /* --- HERO --- */
+    header {
+      text-align: center;
+      padding: 1.5rem 1rem;
+    }
+
+    h1 {
+      font-family: 'Pacifico', cursive;
+      font-size: clamp(2.3rem, 7vw, 3.5rem);
+      color: #ff6b81;
+      text-shadow: 2px 2px 0px #fff, 4px 4px 0px rgba(0,0,0,0.05);
+    }
+
+    .subtitle {
+      font-family: 'Caveat', cursive;
+      font-size: 1.3rem;
+      color: #747d8c;
+      margin-top: -5px;
+    }
+
+    /* --- MAIN HANDMADE CONTAINER --- */
+    .game-container {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .game-card {
+      background-color: #fffdf9;
+      border: 3px dashed #ffb6c1;
+      border-radius: 25px;
+      padding: 2.2rem 1.5rem 1.8rem 1.5rem;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+      position: relative;
+      margin-bottom: 2rem;
+    }
+
+    .game-card::before {
+      content: "🌸 🌸 🌸";
+      font-size: 0.7rem;
+      letter-spacing: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      top: -14px; left: 30px;
+      width: 90px; height: 26px;
+      background-color: #70a1ff;
+      transform: rotate(-4deg);
+      border-radius: 4px;
+      border: 1px dashed rgba(255,255,255,0.7);
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+      color: #fff;
+    }
+
+    .game-title {
+      font-family: 'Caveat', cursive;
+      font-size: 2.5rem;
+      color: #ff4757;
+      text-align: center;
+      margin-bottom: 0.3rem;
+    }
+
+    .game-desc {
+      font-size: 0.9rem;
+      color: #a4b0be;
+      text-align: center;
+      margin-bottom: 1.8rem;
+    }
+
+    /* --- LEVEL 1: MEMORY MATCH --- */
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    .memory-card {
+      height: 110px;
+      cursor: pointer;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.4s ease;
+    }
+
+    .memory-card:active { transform: scale(0.96); }
+    .memory-card.flipped { transform: rotateY(180deg); }
+
+    .card-front, .card-back {
+      position: absolute;
+      width: 100%; height: 100%;
+      backface-visibility: hidden;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      border: 3px solid #fff;
+    }
+
+    .card-front {
+      background: linear-gradient(135deg, #fef9e7 0%, #ffeaa7 100%);
+      color: #ff6b81;
+      font-size: 2.2rem;
+    }
+
+    .card-back {
+      background-color: #ffb6c1;
+      transform: rotateY(180deg);
+      padding: 6px;
+    }
+
+    .card-back img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid #fff;
+    }
+
+    /* --- LEVEL 2: RIDDLE --- */
+    .riddle-box { text-align: center; padding: 1rem 0; }
+
+    .riddle-text {
+      font-size: 1.15rem;
+      color: #2f3542;
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+
+    .option-btn {
+      display: block;
+      width: 100%;
+      background-color: #f1f2f6;
+      border: 2px solid #ffeaa7;
+      color: #2f3542;
+      padding: 14px;
+      border-radius: 15px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .option-btn:hover { background-color: #fff9e6; }
+    .option-btn:active { transform: scale(0.98); }
+
+    .option-btn::after {
+      content: "🌸";
+      position: absolute;
+      top: 50%; right: 15px;
+      transform: translateY(-50%);
+      font-size: 1.1rem;
+      opacity: 0.4;
+    }
+
+    /* --- LEVEL 3: SPIN THE WHEEL --- */
+    .wheel-container {
+      position: relative;
+      width: 260px;
+      height: 260px;
+      margin: 0 auto 1.5rem auto;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -15px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 2rem;
+      z-index: 10;
+      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.2));
+    }
+
+    .wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      border: 6px solid #fff;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      position: relative;
+      overflow: hidden;
+      transition: transform 4s cubic-bezier(0.15, 0.95, 0.35, 1);
+      background: conic-gradient(
+        #ff7675 0deg 60deg,
+        #74b9ff 60deg 120deg,
+        #55efc4 120deg 180deg,
+        #ffeaa7 180deg 240deg,
+        #a29bfe 240deg 300deg,
+        #fd79a8 300deg 360deg
+      );
+    }
+
+    .wheel-segment {
+      position: absolute;
+      width: 50%;
+      height: 50%;
+      transform-origin: 100% 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #fff;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+      padding-left: 20px;
+    }
+
+    /* Positioning Wheel Labels */
+    .seg-1 { transform: rotate(30deg); }
+    .seg-2 { transform: rotate(90deg); }
+    .seg-3 { transform: rotate(150deg); }
+    .seg-4 { transform: rotate(210deg); }
+    .seg-5 { transform: rotate(270deg); }
+    .seg-6 { transform: rotate(330deg); }
+
+    .wheel-center-cap {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 50px; height: 50px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+    }
+
+    /* --- LEVEL 4: UNLOCKED VAULT --- */
+    .vault-content {
+      text-align: center;
+      animation: fadeIn 0.8s ease;
+    }
+
+    .congrats-title {
+      font-family: 'Pacifico', cursive;
+      font-size: 2rem;
+      color: #2ed573;
+      margin-bottom: 1rem;
+    }
+
+    .scrapbook-polaroid {
+      background-color: #fff;
+      padding: 12px 12px 20px 12px;
+      border-radius: 6px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      margin: 1.5rem 0;
+      transform: rotate(-2deg);
+      border: 1px solid #f1f2f6;
+      position: relative;
+    }
+
+    .scrapbook-polaroid::before {
+      content: "";
+      position: absolute;
+      top: -12px; left: 50%;
+      transform: translateX(-50%) rotate(2deg);
+      width: 90px; height: 24px;
+      background-color: #70a1ff;
+      border-radius: 3px;
+      border: 1px dashed rgba(255,255,255,0.6);
+    }
+
+    .scrapbook-polaroid img {
+      width: 100%;
+      max-height: 300px;
+      object-fit: cover;
+      border-radius: 3px;
+    }
+
+    .polaroid-caption {
+      font-family: 'Caveat', cursive;
+      font-size: 2rem;
+      color: #ff4757;
+      margin-top: 10px;
+      line-height: 1;
+    }
+
+    .letter-paper {
+      background-color: #fffdf0;
+      font-family: 'Caveat', cursive;
+      font-size: 1.4rem;
+      line-height: 1.6;
+      color: #2f3542;
+      text-align: left;
+      padding: 1.5rem;
+      border-radius: 15px;
+      border: 2px dashed #ffb6c1;
+      margin-top: 1.5rem;
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.02);
+    }
+
+    .action-btn {
+      background: linear-gradient(135deg, #ff6b81, #ff4757);
+      color: #fff;
+      border: none;
+      padding: 14px 30px;
+      border-radius: 40px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 71, 87, 0.3);
+      margin-top: 1rem;
+      width: 100%;
+      transition: transform 0.2s;
+    }
+
+    .action-btn:active { transform: translateY(2px) scale(0.98); }
+
+    .hidden { display: none !important; }
+
+    footer {
+      text-align: center;
+      font-size: 0.95rem;
+      color: #a4b0be;
+      margin-top: 1rem;
+      font-family: 'Caveat', cursive;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="progress-box">
+      <div class="star-keys" id="starContainer">🔑 Keys: 0/3 🌸</div>
+      <div class="level-indicator" id="levelText">Step 1</div>
+    </div>
+  </div>
+
+  <header>
+    <h1>The Craft Quest</h1>
+    <p class="subtitle">Complete the handmade puzzles to unlock the vault! ✨</p>
+  </header>
+
+  <div class="game-container">
+    <main class="game-card">
+
+      <div id="level1">
+        <div class="game-title">1. Memories of "Ujala"🌸</div>
+        <div class="game-desc">Flip the cute patterned cards to find 3 matching pairs!</div>
+        
+        <div class="memory-grid" id="memoryGrid"></div>
+      </div>
+
+      <div id="level2" class="hidden">
+        <div class="game-title">2. Sweet Riddles🌙</div>
+        <div class="game-desc">Answer correctly to continue your crafty adventure!</div>
+        
+        <div class="riddle-box">
+          <p class="riddle-text" id="riddleQuestion">Loading...</p>
+          <div id="riddleOptions"></div>
+        </div>
+      </div>
+
+      <div id="level3" class="hidden">
+        <div class="game-title">3. Wheel of Wishes 🎡</div>
+        <div class="game-desc">Tap the button to spin the secret wish wheel!</div>
+        
+        <div class="wheel-container">
+          <div class="wheel-pointer">🔻</div>
+          <div class="wheel" id="wheel">
+            <div class="wheel-segment seg-1">Wish ✨</div>
+            <div class="wheel-segment seg-2">Smile 🎀</div>
+            <div class="wheel-segment seg-3">Hug 💖</div>
+            <div class="wheel-segment seg-4">Love 🌸</div>
+            <div class="wheel-segment seg-5">Magic 🌠</div>
+            <div class="wheel-segment seg-6">Vault 🔑</div>
+          </div>
+          <div class="wheel-center-cap">🌸</div>
+        </div>
+
+        <button class="action-btn" id="spinBtn" onclick="spinWheel()">Spin the Wheel! ✨</button>
+      </div>
+
+      <div id="level4" class="hidden">
+        <div class="vault-content">
+          <div class="congrats-title">🌸 Quest Complete! 🌸</div>
+          <div class="game-title">The Paper Vault 💌</div>
+          
+          <div class="scrapbook-polaroid">
+            <img src="5.jpeg" alt="Victory Photo">
+            <div class="polaroid-caption">Mohtarma! You conquered the floral quest! ✨</div>
+          </div>
+
+          <div class="letter-paper">
+            <p><strong>Dear Cutest and Only Soulmate,</strong></p>
+            <br>
+            <p>You solved every crafty riddle, matched the cute Slayyy Gurlll photos, and spun the wish wheel! Aap Wajah hain khushi ki craziness ki aur prettiness ki into my world—just like flowers in a digital scrapbook.</p>
+            <br>
+            <p>Thank you for playing through this little handmade project made exclusively for you For My World Ujala! ❤️</p>
+          </div>
+
+          <button class="action-btn" onclick="celebrate()">Trigger Confetti! 🎉</button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <footer>
+    Made with ❤️ & handmade floral vibes
+  </footer>
+
+  <script>
+
+
+/* --- PASSWORD PROTECTION --- */
+const SECRET_PASSWORD = "daisyzezee";
+
+function checkPassword() {
+  let userPass = prompt("🌸 Enter Secret Password to Open: ");
+  while (userPass !== SECRET_PASSWORD) {
+    if (userPass === null) {
+      alert("Password is required to access the quest!");
+    } else {
+      alert("❌ Incorrect Password! Try again.");
+    }
+    userPass = prompt("🌸 Enter Secret Password to Open: ");
+  }
+}
+
+// Check password on load
+checkPassword();
+
+    /* --- GAME STATE --- */
+    let keysCollected = 0;
+
+    function updateHUD(levelNum) {
+      document.getElementById('starContainer').innerText = `🔑 Keys: ${keysCollected}/3 🌸`;
+      document.getElementById('levelText').innerText = levelNum <= 3 ? `Step ${levelNum}` : `Done! 🎉`;
+    }
+
+    /* --- LEVEL 1: MEMORY MATCH LOGIC --- */
+    const photos = [
+      '1.jpeg',
+      '2.jpeg',
+      '3.jpeg'
+    ];
+    let cardsArray = [...photos, ...photos].sort(() => 0.5 - Math.random());
+    let flippedCards = [];
+    let matchedPairs = 0;
+
+    function initMemoryGame() {
+      const grid = document.getElementById('memoryGrid');
+      grid.innerHTML = '';
+      cardsArray.forEach((imgSrc, index) => {
+        const card = document.createElement('div');
+        card.classList.add('memory-card');
+        card.dataset.src = imgSrc;
+        card.dataset.index = index;
+        card.innerHTML = `
+          <div class="card-front">✨</div>
+          <div class="card-back"><img src="${imgSrc}"></div>
+        `;
+        card.addEventListener('click', flipCard);
+        grid.appendChild(card);
+      });
+    }
+
+    function flipCard() {
+      if (flippedCards.length < 2 && !this.classList.contains('flipped')) {
+        this.classList.add('flipped');
+        flippedCards.push(this);
+
+        if (flippedCards.length === 2) {
+          if (flippedCards[0].dataset.src === flippedCards[1].dataset.src) {
+            matchedPairs++;
+            flippedCards = [];
+            if (matchedPairs === 3) {
+              setTimeout(() => unlockLevel(2, "Memory Matched! Key 1 Unlocked 🔑"), 600);
+            }
+          } else {
+            setTimeout(() => {
+              flippedCards[0].classList.remove('flipped');
+              flippedCards[1].classList.remove('flipped');
+              flippedCards = [];
+            }, 900);
+          }
+        }
+      }
+    }
+
+    /* --- LEVEL 2: RIDDLE LOGIC --- */
+    const riddles = [
+      {
+        q: "Out of all the pretty flowers in this garden background, who actually has the prettiest aesthetic?",
+        options: ["The Roses", "Her (Ujala) ✨", "The Daisies"],
+        correct: 1
+      },
+      {
+        q: "What is the secret ingredient that makes paper crafts 100x better?",
+        options: ["Adding her aesthetic touch 🎀", "Plain tape", "Recycled paper"],
+        correct: 0
+      }
+    ];
+    let currentRiddle = 0;
+
+    function loadRiddle() {
+      const q = riddles[currentRiddle];
+      document.getElementById('riddleQuestion').innerText = q.q;
+      const optsDiv = document.getElementById('riddleOptions');
+      optsDiv.innerHTML = '';
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.classList.add('option-btn');
+        btn.innerText = opt;
+        btn.onclick = () => {
+          if(idx === q.correct) {
+            currentRiddle++;
+            if(currentRiddle < riddles.length) {
+              loadRiddle();
+            } else {
+              unlockLevel(3, "Riddle Solved! Key 2 Unlocked 🔑");
+            }
+          } else {
+            btn.style.borderColor = '#ff4757';
+            btn.style.animation = 'shake 0.3s';
+            setTimeout(() => {
+              btn.style.borderColor = '#ffeaa7';
+              btn.style.animation = '';
+            }, 300);
+          }
+        };
+        optsDiv.appendChild(btn);
+      });
+    }
+
+    /* --- LEVEL 3: SPIN THE WHEEL LOGIC --- */
+    let hasSpun = false;
+
+    function spinWheel() {
+      if (hasSpun) return;
+      hasSpun = true;
+      
+      const wheel = document.getElementById('wheel');
+      const btn = document.getElementById('spinBtn');
+      btn.style.opacity = '0.6';
+      btn.innerText = 'Spinning... 🌸';
+
+      // Random full spins (5-8 times) + extra degrees
+      const randomSpin = 1800 + Math.floor(Math.random() * 360);
+      wheel.style.transform = `rotate(${randomSpin}deg)`;
+
+      setTimeout(() => {
+        unlockLevel(4, "The Wish Wheel Has Unlocked Your Final Key! 🔑");
+      }, 4200);
+    }
+
+    /* --- LEVEL UNLOCK SYSTEM --- */
+    function unlockLevel(nextLevel, msg) {
+      keysCollected++;
+      confetti({ particleCount: 100, spread: 70, origin: { y: 0.7 } });
+      
+      document.getElementById(`level${nextLevel - 1}`).classList.add('hidden');
+      document.getElementById(`level${nextLevel}`).classList.remove('hidden');
+      
+      updateHUD(nextLevel);
+
+      if(nextLevel === 2) loadRiddle();
+      if(nextLevel === 4) celebrate();
+    }
+
+    function celebrate() {
+      confetti({ particleCount: 100, spread: 80, origin: { y: 0.5 } });
+      setTimeout(() => confetti({ particleCount: 50, spread: 100, origin: { y: 0.6 } }), 200);
+      setTimeout(() => confetti({ particleCount: 50, spread: 120, origin: { y: 0.7 } }), 400);
+    }
+
+    const style = document.createElement('style');
+    style.innerHTML = `
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // Start Game
+    initMemoryGame();
+    updateHUD(1);
+  </script>
+</body>
+</html>
